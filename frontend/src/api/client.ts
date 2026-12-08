@@ -87,6 +87,15 @@ export async function api<T = any>(path: string, opts: Options = {}): Promise<T>
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers['content-type'] = 'application/json';
   if (accessToken) headers.authorization = `Bearer ${accessToken}`;
+  // API content (courses, tasks, achievements and shop items) is localized by
+  // the backend.  The profile locale alone is not enough here: it can be
+  // stale until the asynchronous profile update completes.  Send the language
+  // selected in the UI with every request so switching languages is immediate.
+  const locale = localStorage.getItem('lumina.locale');
+  if (locale === 'kk' || locale === 'ru' || locale === 'en') {
+    headers['x-locale'] = locale;
+    headers['accept-language'] = locale;
+  }
 
   let res = await fetch(url.toString(), {
     method: opts.method ?? 'GET',

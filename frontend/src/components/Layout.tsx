@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { api } from '../api/client';
 import { useAuth } from '../store/auth';
@@ -34,7 +34,8 @@ function useWs() {
 
 export default function Layout() {
   const { t, i18n } = useTranslation();
-  const { profile, locale, setLocale, theme, toggleTheme, logout } = useAuth();
+  const { profile, locale, setLocale, theme, toggleTheme, logout, refreshMe } = useAuth();
+  const queryClient = useQueryClient();
   const [q, setQ] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
@@ -68,7 +69,11 @@ export default function Layout() {
   useEffect(() => {
     i18n.changeLanguage(locale);
     document.documentElement.lang = locale;
-  }, [locale, i18n]);
+    // Content responses are language-dependent, therefore cached responses
+    // from the previous language must not remain on the screen.
+    void queryClient.invalidateQueries();
+    void refreshMe();
+  }, [locale, i18n, queryClient, refreshMe]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');

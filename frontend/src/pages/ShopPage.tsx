@@ -42,7 +42,7 @@ export default function ShopPage() {
     <div className="space-y-5">
       <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="label">SHOP · {items.length} ITEMS</div>
+          <div className="label">{t('shop.title').toUpperCase()} · {items.length} {t('shop.items')}</div>
           <h1 className="text-3xl font-extrabold tracking-tight">{t('shop.title')}</h1>
         </div>
         <div className="flex items-center gap-4 rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-500/10">
@@ -94,7 +94,7 @@ export default function ShopPage() {
       </section>
 
       <section className="card p-5">
-        <SectionHeader title={t('shop.inventory')} subtitle={`${(inventory.data ?? []).length} items`} />
+        <SectionHeader title={t('shop.inventory')} subtitle={`${(inventory.data ?? []).length} ${t('shop.items')}`} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {(inventory.data ?? []).map((i: any) => (
             <div key={i.id} className="flex flex-col items-center gap-1 rounded-xl border border-line p-3 text-center">
